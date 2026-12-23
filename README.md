@@ -8,8 +8,8 @@ This module is intended to create and manage <code>unifi_client</code> resources
 
 | Name | Version |
 |------|---------|
-| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.15.0 |
-| <a name="requirement_unifi"></a> [ubiquiti-community\/unifi](#requirement\_ubiquiti-commpunity\_unifi) | 0.59.0 |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.17.0 |
+| <a name="requirement_unifi"></a> [ubiquiti-community\/unifi](#requirement\_ubiquiti-commpunity\_unifi) | 0.70.2 |
 
 ### Resources
 
@@ -22,7 +22,13 @@ This module is intended to create and manage <code>unifi_client</code> resources
   
 | Name | Description | Type | Default | Required |
 |------|-------------|------|---------|:--------:|
-| <a name="input_client"></a> [endpoint](#input\_endpoint) | 'var.endpoint' is the main variable for unifi_client and unifi_radius_user resources' attributes | <pre>type          = object({<br>  mac                     = string<br>  name                    = string<br>  network                 = optional(string, null)<br>  site                    = optional(string, "default")<br>  client                  = optional(object({<br>    allow_existing          = optional(bool, null)<br>    blocked                 = optional(bool, null)<br>    fixed_ap_mac            = optional(string, null)<br>    fixed_ip                = optional(string, null)<br>    local_dns_record        = optional(string, null)<br>    note                    = optional(string, null)<br>    groups                  = optional(list(string), null)<br>    qos_group_name          = optional(bool, null)<br>    skip_forget_on_destroy  = optional(bool, null)<br>  }), {})<br>  radius_user             = optional(object({<br>    enabled                   = optional(bool, true)<br>    tunnel_config_type        = optional(string, null)<br>    tunnel_medium_type        = optional(number, 6)<br>    tunnel_type               = optional(number, 13)<br>    vlan                      = optional(number, null)<br>  }), { enabled = false })<br>})</pre> | none | yes |
+| <a name="input_client"></a> [endpoint](#input\_endpoint) | 'var.endpoint' is the main variable for unifi_client and unifi_radius_user resources' attributes | <pre>type          = object({<br>  mac                     = string<br>  name                    = string<br>  network                 = optional(string, null)<br>  site                    = optional(string, "default")<br>  client                  = optional(object({<br>    allow_existing          = optional(bool, null)<br>    blocked                 = optional(bool, null)<br>    fixed_ap_mac            = optional(string, null)<br>    fixed_ip                = optional(string, null)<br>    fixed_ip_network                = optional(string, null)<br>    local_dns_record        = optional(string, null)<br>    note                    = optional(string, null)<br>    groups                  = optional(list(string), null)<br>    qos_group_name          = optional(bool, null)<br>    skip_forget_on_destroy  = optional(bool, null)<br>  }), {})<br>  radius_user             = optional(object({<br>    enabled                   = optional(bool, true)<br>    tunnel                  = optional(object({<br>      config_type             = optional(string, null)<br>      medium_type             = optional(number, null)<br>      type                    = optional(number, null)<br>    }))<br>    vlan                      = optional(number, null)<br>  }), { enabled = false })<br>})</pre> | none | yes |
+
+
+
+
+
+
 
 ### Outputs
 
@@ -133,7 +139,7 @@ The *endpoint.radius_user* parameters specify the settings for the *unifi_radius
 </details>
   
 #####
-The provider requires that the attributes <code>network_id</code> contains the UniFi-internal ID of the network / user group. However, the name of the objects must be specified in the module variable instead, because it has a built-in feature to transform these names to their corresponding IDs using data sources. That's why the variable's attributes in the module are labeled as <code>network</code> for better understanding.  
+The provider requires that the attributes <code>network_id</code> and <code>fixed_ip_network_id</code> contain the UniFi-internal ID of the network / user group. However, the name of the objects must be specified in the module variable instead, because it has a built-in feature to transform these names to their corresponding IDs using data sources. That's why the variable's attributes in the module are labeled as <code>network</code> and <code>fixed_ip_network</code>for better understanding.  
   
 The provided mac address is used for both resources, <code>unifi_client</code> and <code>unifi_radius_user</code>. UniFi currently allows several formats for Wireless MAC authentication but only one format Wired MAC authentication ("*AABBCCDDEEFF*"). To setup and use <code>unifi_radius_user</code> resources for both, wired and wireless MAC authentication, the module converts the mac address to this format for username/password.  
   
@@ -162,6 +168,7 @@ variable "endpoint" {
       blocked                   = optional(bool, false)
       fixed_ap_mac              = optional(string, null)
       fixed_ip                  = optional(string, null)
+      fixed_ip_network          = optional(string, null)
       local_dns_record          = optional(string, null)
       groups                    = optional(list(string), null)
       note                      = optional(string, null)
@@ -170,9 +177,11 @@ variable "endpoint" {
     }
     radius_user               = optional(object({
       enabled                   = optional(bool, null)
-      tunnel_config_type        = optional(string, null)
-      tunnel_medium_type        = optional(number, null)
-      tunnel_type               = optional(number, null)
+      tunnel                  = optional(object({
+        config_type             = optional(string, null)
+        medium_type             = optional(number, null)
+        type                    = optional(number, null)
+      }))
       vlan                      = optional(number, null)
     }))
   }))
@@ -194,7 +203,7 @@ Known issues are documented with the GitHub repo's issues functionality. Please 
   
 
 > [!NOTE]
-> The module is currently based on provider version 0.59.0. Because of the ongoing provider changes made by developers and caused by the underlying API, the module is currently always pinned to a fixed version and will be upgraded to features of newer provider versions gradually. To ensure backwards compatibility a branch is maintained for every previous provider version that affects the module and has breaking changes. Using the branch as module source allows to remain on a specific provider version for the module while using updated provider versions for the rest by specifying the version branch as module source. The branch names follow the naming conventions <code>provider-`<Version Number`></code>. Please expand the following section for supported provider versions.    
+> The module is currently based on provider version 0.70.2. Because of the ongoing provider changes made by developers and caused by the underlying API, the module is currently always pinned to a fixed version and will be upgraded to features of newer provider versions gradually. To ensure backwards compatibility a branch is maintained for every previous provider version that affects the module and has breaking changes. Using the branch as module source allows to remain on a specific provider version for the module while using updated provider versions for the rest by specifying the version branch as module source. The branch names follow the naming conventions <code>provider-`<Version Number`></code>. Please expand the following section for supported provider versions.    
 
 <details>
 <summary><b>Available module branches with pinned provider versions</b></summary>
@@ -202,6 +211,7 @@ Known issues are documented with the GitHub repo's issues functionality. Please 
 #####
 
 The following branches - from newest to oldest - are currently available as module sources (add the matching line to code):
+* <code>source = "github.com/uplink-systems/terraform-module-unifi-endpoint?ref=provider-v0.70.2"</code> for provider version 0.70.2 which adds support for Unifi Network 11.1.
 * <code>source = "github.com/uplink-systems/terraform-module-unifi-endpoint?ref=provider-v0.59.0"</code> for provider version 0.59.0 which implements list resources for <code>unifi_radius</code>, <code>unifi_client</code> (resp. in 0.50.0), new <code>last_ip</code> read-only attribute for <code>unifi_client</code> resources (resp. in 0.51.0) and a related fix for this attribute (resp. in 0.56.0).
 * <code>source = "github.com/uplink-systems/terraform-module-unifi-endpoint?ref=provider-v0.43.1"</code> for provider version 0.43.1 which implements move resource state support for legacy <code>unifi_account</code> resource type to <code>unifi_radius_user</code> resource type.
 * <code>source = "github.com/uplink-systems/terraform-module-unifi-endpoint?ref=provider-v0.43.0"</code> for provider version 0.43.0 where the <code>unifi_account</code> resource was fixed to accept <code>tunnel_type</code> 13 again. In addition, setting a VLAN ID for a <code>unifi_account</code> resource was added in 0.42.0 and supported in this module version.

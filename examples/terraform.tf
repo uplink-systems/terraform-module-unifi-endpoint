@@ -3,11 +3,11 @@
 ####################################################################################################
 
 terraform {
-  required_version = ">= 1.15.0"
+  required_version = ">= 1.17.0"
   required_providers {
     unifi = {
       source  = "ubiquiti-community/unifi"
-      version = "0.59.0"
+      version = "0.70.2"
     }
   }
 }

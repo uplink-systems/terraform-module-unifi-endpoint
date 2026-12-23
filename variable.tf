@@ -12,9 +12,11 @@ variable "endpoint" {
     client                  = optional(object({
       allow_existing            = optional(bool, null)
       blocked                   = optional(bool, null)       
-      groups                    = optional(list(string), null)
+      dev_id_override           = optional(number, null)
       fixed_ap_mac              = optional(string, null)
       fixed_ip                  = optional(string, null)
+      fixed_ip_network          = optional(string, null)
+      groups                    = optional(list(string), null)
       local_dns_record          = optional(string, null)
       note                      = optional(string, null)
       qos_group_name            = optional(string, null)
@@ -22,9 +24,11 @@ variable "endpoint" {
     }), {})
     radius_user               = optional(object({
       enabled                   = optional(bool, true)
-      tunnel_config_type        = optional(string, null)
-      tunnel_medium_type        = optional(number, 6)
-      tunnel_type               = optional(number, 13)
+      tunnel                    = optional(object({
+        config_type               = optional(string, null)
+        medium_type               = optional(number, 6)
+        type                      = optional(number, 13)
+      }), {config_type = null})
       vlan                      = optional(number, null)
     }), { enabled = false })
   })
@@ -42,6 +46,14 @@ variable "endpoint" {
     error_message = <<-EOF
       Value for 'var.endpoint.client.fixed_ip' is invalid: ${var.endpoint.client.fixed_ip == null ? 0 : var.endpoint.client.fixed_ip}
       Must be a valid address in IPv4 format or null only.
+    EOF
+  }
+  validation {
+    # check if var.endpoint.radius_user.tunnel.config_type contains valid values
+    condition     = var.endpoint.radius_user.tunnel.config_type == null ? true : contains(["802.1x", "vpn", "custom"], var.endpoint.radius_user.tunnel.config_type)
+    error_message = <<-EOF
+      Value for 'var.endpoint.radius_user.tunnel.config_type' is invalid: ${var.endpoint.radius_user.tunnel.config_type == null ? 0 : var.endpoint.radius_user.tunnel.config_type}
+      Must be one of '802.1x', 'vpn', 'custom' or remain unconfigured for default value.
     EOF
   }
 }

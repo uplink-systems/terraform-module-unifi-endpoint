@@ -13,6 +13,7 @@ variable "endpoint" {
       blocked                   = optional(bool, null)
       fixed_ap_mac              = optional(string, null)
       fixed_ip                  = optional(string, null)
+      fixed_ip_network          = optional(string, null)
       local_dns_record          = optional(string, null)
       groups                    = optional(list(string), null)
       note                      = optional(string, null)
@@ -21,9 +22,11 @@ variable "endpoint" {
     }
     radius_user = optional(object({
       enabled                   = optional(bool, true)
-      tunnel_config_type        = optional(string, null)
-      tunnel_medium_type        = optional(number, null)
-      tunnel_type               = optional(number, null)
+      tunnel                  = optional(object({
+        config_type             = optional(string, null)
+        medium_type             = optional(number, null)
+        type                    = optional(number, null)
+      }))
       vlan                      = optional(number, null)
     }), { enabled = false })
   }))
